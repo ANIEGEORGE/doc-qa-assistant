@@ -1,8 +1,8 @@
-fastapi
-uvicorn[standard]
-sqlalchemy
-psycopg[binary]
-pgvector
-python-multipart
-pypdf
-google-genai
+fastapi==0.165.0
+uvicorn[standard]==0.54.0
+SQLAlchemy==2.1.9
+psycopg[binary]==3.3.9
+pgvector==0.5.1
+pypdf==6.17.0
+python-multipart==0.0.32
+google-genai==3.6.1

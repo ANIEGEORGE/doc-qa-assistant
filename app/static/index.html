@@ -1,0 +1,74 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Doc QA Assistant</title>
+<style>
+  body { font-family: system-ui, sans-serif; max-width: 720px; margin: 0 auto; padding: 16px; line-height: 1.5; }
+  input, button { font: inherit; padding: 8px; margin: 4px 0; }
+  input[type=text], input[type=password] { width: 100%; box-sizing: border-box; }
+  .box { border: 1px solid #ccc; border-radius: 8px; padding: 12px; margin: 12px 0; }
+  #answer { white-space: pre-wrap; }
+  small { color: #555; }
+</style>
+</head>
+<body>
+<h1>Doc QA Assistant</h1>
+<p>Upload a PDF, then ask questions about it. Answers cite their sources.</p>
+
+<div class="box">
+  <label>API key (only if the server needs one)<input type="password" id="key"></label>
+</div>
+<form class="box" id="upload">
+  <input type="file" id="file" accept=".pdf" required>
+  <button>Upload</button>
+  <div id="uploadStatus"></div>
+</form>
+<form class="box" id="ask">
+  <input type="text" id="q" placeholder="Ask a question" maxlength="500" required>
+  <button>Ask</button>
+  <p id="answer"></p>
+  <div id="sources"></div>
+</form>
+
+<script>
+const $ = (id) => document.getElementById(id);
+
+async function call(url, options = {}) {
+  const res = await fetch(url, { ...options, headers: { "X-API-Key": $("key").value } });
+  const body = await res.json().catch(() => ({}));
+  if (!res.ok) throw new Error(typeof body.detail === "string" ? body.detail : "Request failed (" + res.status + ")");
+  return body;
+}
+
+$("upload").addEventListener("submit", async (e) => {
+  e.preventDefault();
+  const form = new FormData();
+  form.append("file", $("file").files[0]);
+  $("uploadStatus").textContent = "Uploading...";
+  try {
+    const d = await call("/documents", { method: "POST", body: form });
+    $("uploadStatus").textContent = `Uploaded ${d.filename}: ${d.page_count} pages, ${d.chunk_count} chunks.`;
+  } catch (err) { $("uploadStatus").textContent = err.message; }
+});
+
+$("ask").addEventListener("submit", async (e) => {
+  e.preventDefault();
+  $("answer").textContent = "Thinking...";
+  $("sources").replaceChildren();
+  try {
+    const d = await call("/ask?q=" + encodeURIComponent($("q").value));
+    $("answer").textContent = d.answer;
+    d.sources.forEach((s, i) => {
+      const p = document.createElement("p");
+      const small = document.createElement("small");
+      small.textContent = `[${i + 1}] ${s.document}, page ${s.page} (score ${s.score}): ${s.text}`;
+      p.append(small);
+      $("sources").append(p);
+    });
+  } catch (err) { $("answer").textContent = err.message; }
+});
+</script>
+</body>
+</html>
