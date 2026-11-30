@@ -51,7 +51,7 @@ Open http://localhost:8000 (simple UI) or http://localhost:8000/docs (all endpoi
 
 1. Make sure it is the **only** uploaded document (delete others with `DELETE /documents/{id}`).
 2. Upload it, then run `python eval/run_eval.py`. It waits 6 seconds between questions, so allow about 5 minutes.
-3. Read `eval/results.md`, check failed answers by hand, and paste your numbers below.
+3. Read `eval/results.md` and check any failed answers by hand.
 
 The pass check is a simple keyword match. It can pass a wrong answer or fail a correct one, and it doesn't check citations. The sample document is small and clean, so results will not carry over to messy real PDFs.
 
